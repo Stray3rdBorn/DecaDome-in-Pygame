@@ -73,5 +73,5 @@ def django_db():
 
 
 @pytest.fixture
-def django_client(django_db):
+def django_client(django_db, fake_redis):
     return Client()

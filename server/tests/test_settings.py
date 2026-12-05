@@ -1,5 +1,6 @@
 import importlib.util
 
+import dotenv
 import pytest
 
 from config import settings
@@ -8,6 +9,8 @@ from config import settings
 @pytest.fixture
 def load_settings(monkeypatch):
     # load a fresh copy of the settings file with different environment values and look at the result
+    monkeypatch.setattr(dotenv, "load_dotenv", lambda *args, **kwargs: False)
+
     def _load(**env):
         for name in ("DEBUG", "ALLOWED_HOSTS", "CSRF_TRUSTED_ORIGINS", "DATABASE_URL"):
             monkeypatch.delenv(name, raising=False)
