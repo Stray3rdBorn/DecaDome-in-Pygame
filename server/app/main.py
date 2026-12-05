@@ -10,6 +10,8 @@ from . import models, ranking, schemas
 from .auth import CurrentUser, get_current_user, get_optional_user
 from .database import Base, SessionLocal, engine, get_db
 from .django_app import django_asgi
+# the per account score limit
+from .ratelimit import check_score_rate
 
 
 @asynccontextmanager
@@ -38,6 +40,8 @@ def submit_score(
     user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    # refuses with 429 when the account posted too many scores this minute
+    check_score_rate(user.id)
     score = models.Score(user_id=user.id, player_name=user.username[:20], **payload.model_dump())
     db.add(score)
     db.commit()
